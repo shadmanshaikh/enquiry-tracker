@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Intent {
+  pricing
+  booking
+  complaint
+  other
+}
+
+model Enquiry {
+  id         Int      @id @default(autoincrement())
+  name       String
+  contact    String // email or phone number
+  message    String
+  intent     Intent? // null until the AI step succeeds
+  draftReply String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

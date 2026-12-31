@@ -1,0 +1,77 @@
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; line-height: 1.5; margin: 0; }
+main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+form { display: grid; gap: 0.5rem; }
+input, textarea, button { font: inherit; padding: 0.5rem; }
+.text { white-space: pre-wrap; }
+.error { color: #d33; margin: 0; }
+
+/* Shared by the form and admin pages. */
+.shell { color-scheme: light; min-height: 100vh; background: #f4f6fb; color: #0f172a; }
+.shell header, .shell main { box-sizing: border-box; max-width: 70rem; margin: 0 auto; padding: 1.5rem; }
+.shell header, .shell h1, .shell h2, .shell li::before { font-family: var(--font-heading), sans-serif; font-weight: 700; }
+.shell header { font-size: 1.25rem; }
+.shell main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4rem; padding-block: 2.5rem 4.5rem; }
+.shell section { flex: 1 1 23rem; min-width: 0; }
+.shell h1 { text-wrap: balance; margin: 0 0 1.25rem; font-size: clamp(2.5rem, 7vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+.shell h2 { margin: 0; font-size: 1.5rem; }
+.lead { margin: 0 0 2.5rem; max-width: 30rem; font-size: 1.125rem; color: #475569; }
+.shell ol { margin: 0; padding: 0; list-style: none; counter-reset: step; border-bottom: 1px solid #cbd5e1; }
+.shell li { counter-increment: step; display: grid; grid-template-columns: 1.75rem 1fr; padding: 1.25rem 0; border-top: 1px solid #cbd5e1; }
+.shell li::before { content: counter(step); grid-row: span 2; color: #1d4ed8; }
+.shell li span { font-size: 0.95rem; color: #475569; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 20px 50px -24px #0f172a40; padding: 2rem; }
+.shell form { gap: 1.25rem; }
+.field { display: grid; gap: 0.5rem; }
+.shell label { font-size: 0.875rem; font-weight: 500; }
+.shell input, .shell textarea { padding: 0.75rem 0.875rem; border: 1px solid #94a3b8; border-radius: 0.5rem; resize: vertical; }
+.shell button { min-height: 3rem; border: 0; border-radius: 0.5rem; background: #1d4ed8; color: #fff; font-weight: 600; cursor: pointer; }
+.shell button:disabled { opacity: 0.6; cursor: default; }
+.shell :focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.shell [aria-invalid="true"] { border-color: #d33; }
+
+/* Admin list */
+.admin main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 55rem; }
+.admin h1 { margin: 0; font-size: 2.5rem; }
+.admin article { padding: 1.5rem; overflow-wrap: anywhere; }
+.admin article p { margin: 0.75rem 0 0; }
+.title, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.title { justify-content: space-between; }
+.tag { font-size: 0.8rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 1rem; background: #e2e8f0; color: #334155; }
+.tag[data-intent="pricing"] { background: #dcfce7; color: #166534; }
+.tag[data-intent="booking"] { background: #ede9fe; color: #5b21b6; }
+.tag[data-intent="complaint"] { background: #fee2e2; color: #991b1b; }
+.meta { font-size: 0.875rem; color: #475569; }
+.reply { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.actions button, .actions a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 0.5rem; }
+.actions a { background: #1d4ed8; color: #fff; font-weight: 600; text-decoration: none; }
+.actions { justify-content: flex-end; }
+.actions button, .actions a { justify-content: center; gap: 0.5rem; }
+.admin header { display: flex; justify-content: space-between; align-items: center; max-width: 55rem; }
+.admin header button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #94a3b8; border-radius: 0.5rem; background: #fff; color: #0f172a; font: 600 0.95rem system-ui, sans-serif; text-decoration: none; }
+.admin .pill { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.25rem; padding: 0 0.85rem; border: 1px solid #bfdbfe; border-radius: 2rem; background: #dbeafe; color: #1e3a8a; font-size: 0.8rem; }
+.pill svg { width: 1rem; height: 1rem; }
+/* 20% smaller. min-height is divided by the zoom so the background still fills the window. */
+.shell.admin { zoom: 0.8; min-height: 125vh; }
+/* Tag filter, left of the list */
+.admin header, .admin main { max-width: 68rem; }
+.admin main { grid-template-columns: 11rem minmax(0, 1fr); align-items: start; }
+.admin h1 { grid-column: 1 / -1; }
+.admin nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.admin nav a { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.5rem; color: #334155; text-decoration: none; text-transform: capitalize; }
+.admin nav a[aria-current] { background: #1d4ed8; color: #fff; font-weight: 600; }
+.list { display: grid; gap: 1.25rem; }
+@media (max-width: 40rem) {
+  .admin main { grid-template-columns: minmax(0, 1fr); }
+  .admin nav { flex-direction: row; flex-wrap: wrap; }
+}
+/* Search, beside the title */
+.admin main > .title { grid-column: 1 / -1; }
+.admin [role="search"] { display: flex; flex: 0 1 34rem; gap: 0.5rem; }
+.admin [role="search"] input[type="search"] { flex: 1; min-width: 0; background: #fff; }
+/* Login page */
+.login { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; box-sizing: border-box; }
+.shell.login header { padding: 0 0 1.5rem; }
+.shell.login main { display: block; width: 100%; max-width: 24rem; padding: 2rem; }
+.shell.login h1 { margin: 0; font-size: 1.75rem; }
+.admin select { font: inherit; padding: 0 0.75rem; border: 1px solid #94a3b8; border-radius: 0.5rem; background: #fff; color: #0f172a; }

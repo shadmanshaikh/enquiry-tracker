@@ -1,0 +1,56 @@
+# Enquiry tracker
+
+A public enquiry form, a login-protected admin page, and an AI step that tags each enquiry and drafts a reply.
+
+**Live link:** not deployed yet.
+
+## Run locally
+
+Needs Node 22+, a [Neon](https://neon.tech) database and an [OpenRouter](https://openrouter.ai) API key.
+
+    cp .env.example .env    # fill in the values
+    npm install
+    npm run db:migrate      # creates the table
+    npm run dev             # form at /, admin at /admin
+    npm test                # validation, AI output parsing, login and session
+
+## Architecture and data model
+
+Next.js 16 (App Router), Neon Postgres through Prisma, OpenRouter for the model.
+
+1. `app/form.tsx` posts to the server action in `app/actions.ts`, which validates with Zod (`lib/enquiry.ts`) and saves the row.
+2. After the response is sent, `after()` calls the model (`lib/ai.ts`) and adds the tag and draft.
+3. `/login` sets a signed, HTTP-only session cookie (8 hours, `lib/auth.ts`). `proxy.ts` guards `/admin`.
+4. `app/admin/page.tsx` lists enquiries, newest first, with tag filter, live search and sort, all held in the URL.
+5. "Reply" opens the draft in an editable box. "Generate with AI" writes a new one through `app/admin/actions.ts`, which checks the session itself. Sending opens your own mail or SMS app.
+
+One table, `Enquiry`: `id`, `name`, `contact`, `message`, `intent` (pricing, booking, complaint, other, or null), `draftReply` (or null), `createdAt`.
+
+## Decisions and trade-offs
+
+- **Save first, AI second.** A failed, slow or malformed AI response cannot lose an enquiry. The cost: a new row is untagged for a few seconds.
+- **`after()` instead of a queue.** No extra service, but no retry. A failed row stays "not tagged" until someone generates a reply.
+- **One account, signed cookie.** No users or sessions table. A single session cannot be revoked.
+- **Plain `fetch` to OpenRouter.** One request does not justify an SDK. Model output is validated before it is stored.
+- **The draft shows after clicking "Reply"**, which keeps the list short.
+- **Nothing is sent by the app**, so there is no email or SMS service. Edits to a draft are not saved.
+- **Search, filter and sort run in the page**, over all rows. Fine for hundreds, not for thousands.
+
+## With more time
+
+- Rate limiting and spam protection on the form and the login. Each submission costs an AI call.
+- Retry failed AI steps, and show "pending" and "failed" separately.
+- Pagination, with search, filter and sort in the database query.
+- Show a draft preview in the list, and save edits.
+- Real user accounts.
+
+## Where the AI tools got it wrong
+
+- The install pulled Prisma CLI 8 next to Prisma Client 7. Fixed by pinning the CLI to 7.
+- The first admin page failed `next build`: the Next 16 template blocks per-request data outside `<Suspense>`. Fixed with `export const instant = false`.
+- The form used `required`, so browser popups blocked the Zod messages for empty fields. Fixed with `noValidate`.
+- The first login used HTTP Basic auth, which has no real logout. Replaced with a login page and session cookie.
+
+## Time spent
+
+About 1 hour so far, building with Claude Code, not counting deployment.
