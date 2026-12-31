@@ -5,6 +5,7 @@ import { z } from "zod";
 import { analyseEnquiry } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { enquirySchema } from "@/lib/enquiry";
+import { withinLimit } from "@/lib/rate-limit";
 
 export type FormState = {
   sent?: boolean;
@@ -24,6 +25,8 @@ export async function submitEnquiry(_: FormState, formData: FormData): Promise<F
 
   let id: number;
   try {
+    // Every saved enquiry costs an AI call.
+    if (!(await withinLimit("enquiry", 5, 10))) return { error: "Too many enquiries. Please try again in a few minutes.", values };
     ({ id } = await db.enquiry.create({ data: parsed.data, select: { id: true } }));
   } catch (error) {
     console.error("Saving enquiry failed", error);

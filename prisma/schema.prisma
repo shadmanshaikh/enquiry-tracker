@@ -25,3 +25,12 @@ model Enquiry {
 
   @@index([createdAt])
 }
+
+// One row per attempt, for rate limiting. Serverless instances share no memory.
+model Hit {
+  id        Int      @id @default(autoincrement())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
