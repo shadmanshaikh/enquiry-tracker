@@ -37,19 +37,19 @@ export function EnquiryForm() {
 
       <div className="field">
         <label htmlFor="name">Name</label>
-        <input {...field("name")} maxLength={100} autoComplete="name" />
+        <input {...field("name")} placeholder="Your full name" maxLength={100} autoComplete="name" />
         {error("name")}
       </div>
 
       <div className="field">
         <label htmlFor="contact">Email or phone number</label>
-        <input {...field("contact")} maxLength={200} />
+        <input {...field("contact")} placeholder="you@example.com or +971 50 123 4567" maxLength={200} />
         {error("contact")}
       </div>
 
       <div className="field">
         <label htmlFor="message">Message</label>
-        <textarea {...field("message")} maxLength={2000} rows={6} />
+        <textarea {...field("message")} placeholder="How can we help?" maxLength={2000} rows={6} />
         {error("message")}
       </div>
 

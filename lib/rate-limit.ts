@@ -7,8 +7,12 @@ export async function withinLimit(action: string, limit: number, minutes: number
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   const key = `${action}:${ip}`;
   const since = new Date(Date.now() - minutes * 60_000);
-  await db.hit.create({ data: { key } });
+  // Insert before counting, so simultaneous requests cannot all slip under the limit.
+  const { id } = await db.hit.create({ data: { key } });
   const count = await db.hit.count({ where: { key, createdAt: { gte: since } } });
   await db.hit.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 60 * 60_000) } } });
-  return count <= limit;
+  if (count <= limit) return true;
+  // Blocked attempts do not count, so retrying never extends the block.
+  await db.hit.deleteMany({ where: { id } });
+  return false;
 }

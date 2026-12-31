@@ -25,8 +25,12 @@ export async function submitEnquiry(_: FormState, formData: FormData): Promise<F
 
   let id: number;
   try {
-    // Every saved enquiry costs an AI call.
-    if (!(await withinLimit("enquiry", 5, 10))) return { error: "Too many enquiries. Please try again in a few minutes.", values };
+    // Every saved enquiry costs an AI call. If the limiter itself fails, still save the enquiry.
+    const allowed = await withinLimit("enquiry", 20, 10).catch((error) => {
+      console.error("Rate limit check failed", error);
+      return true;
+    });
+    if (!allowed) return { error: "Too many enquiries. Please try again in a few minutes.", values };
     ({ id } = await db.enquiry.create({ data: parsed.data, select: { id: true } }));
   } catch (error) {
     console.error("Saving enquiry failed", error);

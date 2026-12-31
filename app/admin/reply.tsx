@@ -19,7 +19,9 @@ function Icon({ path }: { path: string }) {
 }
 
 export function Reply({ id, contact, saved }: { id: number; contact: string; saved: string | null }) {
-  const [draft, setDraft] = useState(saved ?? "");
+  // null until edited or generated, so a draft that arrives after the page loaded still shows.
+  const [edited, setEdited] = useState<string | null>(null);
+  const draft = edited ?? saved ?? "";
   const [error, setError] = useState("");
   const [busy, startTransition] = useTransition();
 
@@ -27,7 +29,7 @@ export function Reply({ id, contact, saved }: { id: number; contact: string; sav
     startTransition(async () => {
       setError("");
       const result = await generateReply(id).catch(() => ({ error: "Could not reach the server." }));
-      if ("draft" in result) setDraft(result.draft);
+      if ("draft" in result) setEdited(result.draft);
       else setError(result.error);
     });
 
@@ -46,7 +48,7 @@ export function Reply({ id, contact, saved }: { id: number; contact: string; sav
             {busy ? "Writing…" : "Generate with AI"}
           </button>
         </div>
-        <textarea id={`reply-${id}`} rows={4} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <textarea id={`reply-${id}`} rows={4} value={draft} onChange={(e) => setEdited(e.target.value)} />
       </div>
       {error && (
         <p role="alert" className="error">

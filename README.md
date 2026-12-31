@@ -26,7 +26,7 @@ Next.js 16 (App Router), Neon Postgres through Prisma, OpenRouter for the model.
 4. `app/admin/page.tsx` lists enquiries, newest first, 5 per page, with tag tabs, live search and sort, all held in the URL.
 5. Clicking a row opens the draft in an editable box. "Generate with AI" writes a new one through `app/admin/actions.ts`, which checks the session itself. Sending opens your own mail or SMS app.
 
-`Hit` rows back the rate limits (5 enquiries per 10 minutes and 10 login attempts per 15 minutes, per IP). The main table, `Enquiry`: `id`, `name`, `contact`, `message`, `intent` (pricing, booking, complaint, other, or null), `draftReply` (or null), `createdAt`.
+`Hit` rows back the rate limits (20 enquiries per 10 minutes and 10 login attempts per 15 minutes, per IP). The main table, `Enquiry`: `id`, `name`, `contact`, `message`, `intent` (pricing, booking, complaint, other, or null), `draftReply` (or null), `createdAt`.
 
 ## Decisions and trade-offs
 
@@ -52,6 +52,10 @@ Next.js 16 (App Router), Neon Postgres through Prisma, OpenRouter for the model.
 - The install pulled Prisma CLI 8 next to Prisma Client 7. Fixed by pinning the CLI to 7.
 - The first admin page failed `next build`: the Next 16 template blocks per-request data outside `<Suspense>`. Fixed with `export const instant = false`.
 - The form used `required`, so browser popups blocked the Zod messages for empty fields. Fixed with `noValidate`.
+- The first rate limiter counted blocked attempts, so retrying extended the block. Fixed by deleting the blocked attempt's row.
+- The draft box copied the saved draft into state once, so a draft that arrived later stayed hidden until a reload. Fixed by storing only the admin's edits in state.
+- A rate limiter error stopped the enquiry being saved. Fixed by logging the error and saving anyway.
+- Long multi-line messages were rejected, because forms send each newline as two characters. Fixed by normalising newlines before the length check.
 - The first login used HTTP Basic auth, which has no real logout. Replaced with a login page and session cookie.
 
 ## Time spent
